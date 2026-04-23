@@ -1,0 +1,8 @@
+.DS_Store
+Thumbs.db
+*.log
+.gemini/
+brain/
+task.md
+walkthrough.md
+implementation_plan.md

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>30. 时光蝴蝶实验室 | 神思矩阵</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Mobile-specific adjustments */
+        @media (max-width: 640px) {
+            h1 { font-size: 1.8rem !important; }
+            .panel-container { padding: 15px !important; }
+            button { font-size: 1.2rem !important; padding: 15px !important; }
+        }
+    </style>
+</head>
+<body style="background: #FFF9E6; color: #5D4037; font-family: sans-serif; margin: 0; padding: 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh;">
+
+    <header style="text-align: center; margin-bottom: 20px; width: 100%;">
+        <a href="https://shensist.top/">
+            <img src="logo_ts.webp" style="width: 70px; height: 70px; border-radius: 50%; border: 4px solid #FF6B6B; margin: 0 auto;" onerror="this.src='https://shensist.top/favicon.ico'">
+        </a>
+        <h1 style="color: #FF6B6B; font-size: 2.2rem; margin-top: 10px; padding: 0 10px;">时光蝴蝶实验室</h1>
+        <p style="opacity: 0.7; font-size: 0.9rem;">✨ 每一个选择，都是一个新世界 ✨</p>
+    </header>
+
+    <main style="width: 100%; max-width: 1100px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center;">
+        
+        <!-- Input Panel -->
+        <section class="panel-container" style="background: #fff; border: 3px solid #5D4037; border-radius: 20px; padding: 25px; flex: 1; min-width: 320px; max-width: 500px; box-shadow: 6px 6px 0 #FFD93D; box-sizing: border-box;">
+            <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 0.9rem;">📜 选择历史故事：</label>
+            <select id="event-selector" onchange="updateEvent()" style="width: 100%; padding: 12px; border: 2px solid #5D4037; border-radius: 12px; background: #FFF9E6; margin-bottom: 15px; font-size: 1rem; outline: none;">
+                <option value="chibi">🛶 赤壁之战：没有大雾</option>
+                <option value="jingke">⚔️ 荆轲刺秦：药囊没坏</option>
+                <option value="star">🚀 原始人看星星</option>
+            </select>
+
+            <div id="origin-desc" style="background: #fdf6e3; padding: 15px; border-radius: 12px; border: 1px dashed #d4a373; font-size: 0.85rem; line-height: 1.6; margin-bottom: 15px; color: #795548;">正在加载历史书...</div>
+
+            <label style="font-weight: bold; display: block; margin-bottom: 8px; font-size: 0.9rem;">💡 你的魔法主意：</label>
+            <textarea id="user-input" style="width: 100%; height: 100px; padding: 15px; border: 2px solid #5D4037; border-radius: 15px; margin-bottom: 15px; resize: none; box-sizing: border-box; font-size: 1rem; outline: none;" placeholder="如果是你，你会怎么办？"></textarea>
+
+            <button onclick="window.magicRun()" style="width: 100%; background: #FF6B6B; color: white; border: none; padding: 16px; border-radius: 50px; font-size: 1.4rem; font-weight: bold; cursor: pointer; box-shadow: 0 5px 0 #D14D4D; transition: transform 0.1s; display: block;">🪄 开启魔法推演！</button>
+        </section>
+
+        <!-- Output Panel -->
+        <section class="panel-container" style="background: #E3F2FD; border: 3px solid #1E88E5; border-radius: 20px; padding: 25px; flex: 1; min-width: 320px; max-width: 500px; box-shadow: 6px 6px 0 #90CAF9; box-sizing: border-box; display: flex; flex-direction: column;">
+            <h2 style="color: #1E88E5; margin-top: 0; font-size: 1.5rem;">🔮 平行时空的样子</h2>
+            <div id="output" style="font-size: 1.05rem; line-height: 1.7; color: #333; margin-top: 15px; flex: 1;">
+                小蝴蝶正在花园里等你发令呢...
+            </div>
+        </section>
+
+    </main>
+
+    <footer style="margin-top: 40px; padding: 20px 0; text-align: center; width: 100%; border-top: 1px dashed #ccc;">
+        <div style="font-size: 0.75rem; letter-spacing: 1px; color: #999; line-height: 1.8;">
+            © 2026 <a href="https://shensist.top/" style="color: #FF6B6B; text-decoration: none; font-weight: bold;">SHENSIST.TOP</a> 神思矩阵架构<br>
+            遵循教育部 AI 进课堂自主学习规范
+        </div>
+    </footer>
+
+    <script>
+        const db = {
+            chibi: { d: "赤壁之战没雾，诸葛亮的草船一眼就被看穿了！", r: "因为你决定let诸葛亮【I】，他当场在江面架起巨型铜镜，月光反射晃瞎了曹兵。历史自此转弯，曹操吓得回去修眼镜了！" },
+            jingke: { d: "秦王大殿药囊没坏，卫兵已经围上来了！", r: "因为你提出了【I】，荆轲变刺杀为讲故事，秦王听得入迷，决定把大殿改成电影院，战争结束了！" },
+            star: { d: "原始人想去月亮上摘果子，但他够不着...", r: "有了你的魔法【I】，原始人造出了超级大弹弓，虽然没上天，但从此人类学会了研究重力！" }
+        };
+
+        function updateEvent() {
+            const v = document.getElementById('event-selector').value;
+            document.getElementById('origin-desc').innerText = db[v].d;
+        }
+
+        window.magicRun = function() {
+            const input = document.getElementById('user-input').value;
+            const output = document.getElementById('output');
+            const v = document.getElementById('event-selector').value;
+
+            if(!input) { alert("蝴蝶需要翅膀，快写下你的主意！"); return; }
+
+            output.innerHTML = '<div style="color: #1E88E5; font-weight: bold; text-align: center; margin-top: 40px; animation: pulse 1s infinite;">🦋 正在重塑历史...</div>';
+            
+            setTimeout(() => {
+                const res = db[v].r.replace('【I】', '“' + input + '”');
+                output.innerHTML = '<div style="background: white; padding: 20px; border-radius: 15px; border: 3px solid #FFD93D; animation: fadeIn 0.5s; box-shadow: inset 0 0 10px rgba(0,0,0,0.05);">' + res + '</div>';
+            }, 800);
+        };
+
+        window.onload = updateEvent;
+    </script>
+</body>
+</html>
